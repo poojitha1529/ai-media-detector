@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Media Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Drawer Menu -->
+  <nav class="drawer" id="drawer" aria-hidden="true">
+    <button id="closeDrawer" class="close-btn" aria-label="Close menu">✖</button>
+    <h3 id="drawerTitle">Menu</h3>
+    <ul>
+      <li><a class="drawer-link" data-target="upload">Upload & Analyze</a></li>
+      <li><a class="drawer-link" data-target="howitworks">How it works</a></li>
+      <li><a class="drawer-link" data-target="about">About</a></li>
+      <li><a class="drawer-link" data-target="history">History</a></li>
+    </ul>
+
+    <div class="drawer-divider"></div>
+
+    <div class="settings-block">
+      <label for="langSelect" id="langLabel">Language</label>
+      <select id="langSelect" aria-label="Choose language">
+        <option value="en">English</option>
+        <option value="te">తెలుగు</option>
+        <option value="hi">हिन्दी</option>
+        <option value="ta">தமிழ்</option>
+        <option value="ml">മലയാളം</option>
+      </select>
+    </div>
+  </nav>
+
+  <div class="overlay" id="overlay" tabindex="-1" aria-hidden="true"></div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="site-header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="title" id="appTitle">AI Media Detector</div>
+          <div class="subtitle" id="appSubtitle">Check if a media is AI-generated or real</div>
+        </div>
+      </div>
+      <button id="menuToggle" class="menu-icon" aria-label="Open menu">☰</button>
+    </header>
+
+    <!-- Main Sections -->
+    <main>
+      <!-- Upload Section -->
+      <section id="upload" class="content-section active" aria-labelledby="uploadTitle">
+        <div class="grid">
+          <!-- Upload Card -->
+          <section class="card">
+            <div class="head">
+              <h2 id="uploadTitle">Upload & Analyze</h2>
+            </div>
+            <div class="body" id="uploadArea">
+              <div class="drop" id="dropZone">
+                <input type="file" id="fileInput" accept="image/*,video/*" />
+                <div>
+                  <div id="dropTitle" style="font-weight:700; font-size:16px;">Drag & drop your file here</div>
+                  <div class="hint" id="dropHint">or click to browse</div>
+                  <div class="actions">
+                    <button class="btn" id="demoBtn">Use demo file</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="preview" class="preview-wrap" style="display:none; margin-top:16px;">
+                <div class="preview">
+                  <div class="thumb" id="thumb"></div>
+                  <div class="meta">
+                    <div style="font-weight:700;" id="selectedLabel">Selected File</div>
+                    <div id="fileName">–</div>
+                    <small id="fileInfo">–</small>
+                    <div style="margin:12px 0 8px; font-weight:700;">Progress</div>
+                    <div class="progress"><span id="bar"></span></div>
+                  </div>
+                </div>
+            
+              </div>
+            </div>
+          </section>
+
+          <!-- Analyze button -->
+           
+          <div class="analyze-area">
+            <button class="btn brand" id="analyzeBtn"disabled>Analyze</button>
+          </div>
+<!-- RIGHT: Result Panel -->
+  <aside class="card" aria-labelledby="resultTitle">
+    <div class="head">
+      <h2 id="resultTitle">Result</h2>
+      <div class="subtitle">Confidence, label & quick signals</div>
+    </div>
+    <div class="body" id="resultBody">
+      <div class="confidence" style="margin-bottom:12px;">
+        <div>
+          <div style="font-size:12px; color:var(--muted);">Confidence</div>
+          <b id="confValue">—</b>
+        </div>
+        <div class="progress" style="flex:1; height:12px"><span id="confBar"></span></div>
+      </div>
+      <div class="result-badges" id="badges">
+        <span class="badge">Awaiting analysis…</span>
+      </div>
+      <div style="margin-top:12px;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Signals observed</div>
+        <ul id="signals" style="margin:0; padding-left:18px; line-height:1.6; color:#d7deea;">
+          <li>No file analyzed yet.</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+</div> <br></br>
+ <div class="head">
+    <h3>Process — step by step</h3>
+    <div class="subtitle">Upload → Backend → Model → Signals → Result</div>
+  </div>
+  <div class="body">
+    <ol class="analysis-steps">
+      <li><strong>Upload:</strong> Select or drag & drop an image/video. The file is previewed locally before analysis.</li>
+      <li><strong>Send to backend:</strong> On “Analyze” the client sends the file (multipart/form-data) to a Flask endpoint (e.g. <code>/api/analyze</code>).</li>
+      <li><strong>Preprocessing:</strong> Backend extracts frames (for video), rescales/normalizes the image and reads metadata (EXIF).</li>
+      <li><strong>Model inference:</strong> A PyTorch model performs inference (CPU/GPU) and outputs probabilities for “AI-generated” vs “Real”.</li>
+      <li><strong>Heuristics & signals:</strong> Post-processing checks pixel-level artifacts, lighting inconsistencies, texture repetition and metadata anomalies to produce user-friendly signals.</li>
+      <li><strong>Return result:</strong> Backend returns JSON { label, confidence, signals } — UI updates the badge, confidence bar and signals list and stores the entry in history.</li>
+    </ol>
+
+    <p class="backend-stack"><strong>Backend stack:</strong> Python + Flask, PyTorch (model), MongoDB (optional GridFS), optional Redis/worker for background jobs.</p>
+
+    <p class="guidance"><strong>Quick guidance:</strong> Use original, high-resolution images when possible. For documents capture full page with edges visible. Treat results as indicators (not legal proof). Avoid uploading sensitive personal documents unless you trust the service.</p>
+  </div>
+</div>
+
+
+      </section>
+      
+ 
+      <!-- How it Works -->
+      <section id="howitworks" class="content-section">
+        <div class="card">
+          <div class="head"><h2 id="howTitle">How it works</h2></div>
+          <div class="body" id="howBody">
+            <ol>
+              <li><b>Input</b>: Upload an image or video file.</li>
+              <li><b>Process</b>: The system extracts metadata, frames, and visual features.</li>
+              <li><b>Identify</b>: The AI model/API predicts AI-generated or real.</li>
+              <li><b>Output</b>: Shows label and confidence score with key indicators.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section id="about" class="content-section">
+        <div class="card">
+          <div class="head"><h2 id="aboutTitle">About</h2></div>
+          <div class="body" id="aboutBody">
+            <p>
+              This project was built as part of a hackathon demo.<br>
+              It detects whether media content is AI-generated or real.<br>
+              Developed with love by <b>Team thunder</b>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- History -->
+      <section id="history" class="content-section">
+        <div class="card">
+          <div class="head"><h2 id="historyTitle">History</h2></div>
+          <div class="body">
+            <ul id="historyList">
+              <li>No history yet.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      Developed by Team <b>Team Thunder</b>
+    </footer>
+  </div>
+
+  <script src="Script.js"></script>
+</body>
+</html>
